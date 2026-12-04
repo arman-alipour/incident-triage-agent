@@ -1,0 +1,139 @@
+# Answer key for the eval harness. The agent process never reads this file.
+#
+# Flag names and variants come from src/flagd/demo.flagd.json in the OpenTelemetry demo
+# release 3.1.0. If you run another release, check every flag and variant below against
+# that file first: names have changed between releases.
+
+demo_release: "3.1.0"
+
+# The demo's flag UI. The harness turns faults on and off through its API, the same way a click
+# on its page does, then asks flagd over OFREP (port found through Docker) whether the fault is
+# live. TRIAGE_FLAG_UI_URL and TRIAGE_FLAGD_URL override these.
+flag_ui_url: http://localhost:8080/feature
+
+warmup_seconds: 300    # traffic after injecting a fault, before the alert "fires"
+cooldown_seconds: 300  # after turning a flag off, before the next scenario starts
+runs_per_setup: 5      # repeats of each setup inside one fault window
+seed: 7                # shuffles scenario order and picks alerts for no-fault runs
+
+setups:
+  - name: deterministic
+    kind: deterministic
+  - name: no-tools-sonnet
+    kind: no_tools
+    model: claude-sonnet-5-5
+  - name: agent-haiku
+    kind: agent
+    model: claude-haiku-5-5
+  - name: agent-sonnet
+    kind: agent
+    model: claude-sonnet-5-5
+  - name: agent-sonnet-no-cache
+    kind: agent
+    model: claude-sonnet-5-5
+    prompt_caching: false
+
+# Alerts describe a symptom only: a metric and a threshold, never the cause. Several scenarios
+# share an alert on purpose, so the alert text can't give the answer away. Thresholds are
+# starting points: check on day 1 that each fault actually moves the metric its alert names.
+scenarios:
+  - id: payment-failure
+    flag: paymentFailure
+    variant: "50%"
+    expected_services: [payment]
+    fault_type: error
+    alert: checkout error rate above 5% for 5 minutes
+
+  - id: payment-unreachable
+    flag: paymentUnreachable
+    variant: "on"
+    expected_services: [payment]
+    fault_type: error
+    alert: checkout error rate above 5% for 5 minutes
+
+  # Off: the flag only fails EmptyCart, which checkout calls after the order is placed and whose
+  # error it discards (`_ = cs.emptyUserCart(...)`), so no user-facing symptom ever appears. In
+  # the 2026-12-03 run every setup answered "none" here.
+  - id: cart-failure
+    flag: cartFailure
+    variant: "50%"
+    expected_services: [cart]
+    fault_type: error
+    alert: checkout error rate above 5% for 5 minutes
+    enabled: false
+
+  - id: product-catalog-failure
+    flag: productCatalogFailure
+    variant: "on"
+    expected_services: [product-catalog]
+    fault_type: error
+    alert: frontend error rate above 1% for 5 minutes
+
+  - id: ad-high-cpu
+    flag: adHighCpu
+    variant: "on"
+    expected_services: [ad]
+    fault_type: cpu
+    alert: frontend p95 latency above 500 ms for 5 minutes
+
+  - id: email-memory-leak
+    flag: emailMemoryLeak
+    variant: "1000x"
+    expected_services: [email]
+    fault_type: memory
+    alert: checkout p95 latency above 1 s for 5 minutes
+
+  - id: shipping-slowdown
+    flag: intlShippingSlowdown
+    variant: "5sec"
+    expected_services: [shipping]
+    fault_type: latency
+    alert: checkout p95 latency above 1 s for 5 minutes
+
+  # Needs the full demo (Kafka, accounting, fraud-detection), which `make start` runs.
+  - id: kafka-queue
+    flag: kafkaQueueProblems
+    variant: "on"
+    expected_services: [kafka, fraud-detection, accounting]
+    fault_type: queue
+    alert: order processing lag growing for 5 minutes
+
+  # Optional extras. Turn one on with enabled: true once the core set works.
+  - id: catalog-lock-contention
+    enabled: false
+    flag: productCatalogLockContention
+    variant: "on"
+    expected_services: [product-catalog, astronomy-db]
+    fault_type: latency
+    alert: frontend p95 latency above 500 ms for 5 minutes
+
+  - id: image-slow-load
+    enabled: false
+    flag: imageSlowLoad
+    variant: "5sec"
+    # The delay is injected by the proxy on image requests.
+    expected_services: [frontend-proxy, image-provider]
+    fault_type: latency
+    alert: storefront page load time above 3 s for 5 minutes
+
+  - id: recommendation-cache
+    enabled: false
+    flag: recommendationCacheFailure
+    variant: "on"
+    expected_services: [recommendation]
+    fault_type: memory
+    alert: frontend p95 latency above 500 ms for 5 minutes
+
+  - id: ad-failure
+    enabled: false
+    flag: adFailure
+    variant: "on"
+    expected_services: [ad]
+    fault_type: error
+    alert: frontend error rate above 1% for 5 minutes
+
+# No-fault windows: nothing is injected, and each run gets an alert picked from the ones above.
+# The right answer is root_cause_service "none". Measures false alarms.
+control:
+  windows: 2
+  runs_per_setup: 5

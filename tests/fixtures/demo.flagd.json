@@ -1,0 +1,131 @@
+{
+  "$schema": "https://flagd.dev/schema/v0/flags.json",
+  "flags": {
+    "paymentFailure": {
+      "state": "ENABLED",
+      "variants": {
+        "10%": 0.1,
+        "100%": 1,
+        "25%": 0.25,
+        "50%": 0.5,
+        "75%": 0.75,
+        "90%": 0.95,
+        "off": 0
+      },
+      "defaultVariant": "off"
+    },
+    "paymentUnreachable": {
+      "state": "ENABLED",
+      "variants": {
+        "off": false,
+        "on": true
+      },
+      "defaultVariant": "off"
+    },
+    "cartFailure": {
+      "state": "ENABLED",
+      "variants": {
+        "10%": 0.1,
+        "100%": 1,
+        "25%": 0.25,
+        "50%": 0.5,
+        "75%": 0.75,
+        "90%": 0.9,
+        "off": 0
+      },
+      "defaultVariant": "off"
+    },
+    "productCatalogFailure": {
+      "state": "ENABLED",
+      "variants": {
+        "off": false,
+        "on": true
+      },
+      "defaultVariant": "off",
+      "targeting": {
+        "if": [
+          {
+            "==": [
+              {
+                "var": "product_id"
+              },
+              "OLJCESPC7Z"
+            ]
+          },
+          "off",
+          "off"
+        ]
+      }
+    },
+    "adHighCpu": {
+      "state": "ENABLED",
+      "variants": {
+        "off": false,
+        "on": true
+      },
+      "defaultVariant": "off"
+    },
+    "emailMemoryLeak": {
+      "state": "ENABLED",
+      "variants": {
+        "10000x": 10000,
+        "1000x": 1000,
+        "100x": 100,
+        "10x": 10,
+        "1x": 1,
+        "off": 0
+      },
+      "defaultVariant": "off"
+    },
+    "intlShippingSlowdown": {
+      "state": "ENABLED",
+      "variants": {
+        "10sec": 10,
+        "5sec": 5,
+        "off": 0
+      },
+      "defaultVariant": "off"
+    },
+    "kafkaQueueProblems": {
+      "state": "ENABLED",
+      "variants": {
+        "off": 0,
+        "on": 100
+      },
+      "defaultVariant": "off"
+    },
+    "productCatalogLockContention": {
+      "state": "ENABLED",
+      "variants": {
+        "off": false,
+        "on": true
+      },
+      "defaultVariant": "off"
+    },
+    "imageSlowLoad": {
+      "state": "ENABLED",
+      "variants": {
+        "10sec": 10000,
+        "5sec": 5000,
+        "off": 0
+      },
+      "defaultVariant": "off"
+    },
+    "recommendationCacheFailure": {
+      "state": "ENABLED",
+      "variants": {
+        "off": false,
+        "on": true
+      },
+      "defaultVariant": "off"
+    },
+    "adFailure": {
+      "state": "ENABLED",
+      "variants": {
+        "off": false,
+        "on": true
+      },
+      "defaultVariant": "off"
+    }
+  }
+}
